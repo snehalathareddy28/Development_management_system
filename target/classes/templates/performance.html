@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Performance</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-dark bg-dark px-3">
+    <span class="navbar-brand">📊 Performance Dashboard</span>
+    <a href="/dashboard" class="btn btn-outline-light btn-sm">Back</a>
+</nav>
+<div class="container mt-4">
+    <h2>📈 Deployment Performance</h2>
+    <div class="row">
+        <div class="col-md-6">
+            <canvas id="statusChart" width="400" height="300"></canvas>
+        </div>
+        <div class="col-md-6">
+            <h4>Summary (Last 7 Days)</h4>
+            <ul class="list-group">
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    Total Deployments
+                    <span class="badge bg-primary rounded-pill" th:text="${chartData.total}">0</span>
+                </li>
+                <!-- ✅ FIX: use iterStat to get index -->
+                <li class="list-group-item" th:each="entry, iterStat : ${chartData.labels}">
+                    <span th:text="${entry}"></span>
+                    <span class="badge bg-secondary rounded-pill float-end" th:text="${chartData.values[iterStat.index]}">0</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+    <div class="mt-4">
+        <a href="/dashboard" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+</div>
+
+<script th:inline="javascript">
+    const ctx = document.getElementById('statusChart').getContext('2d');
+    const labels = /*[[${chartData.labels}]]*/ [];
+    const values = /*[[${chartData.values}]]*/ [];
+    const colors = ['#28a745', '#dc3545', '#ffc107', '#6c757d'];
+
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels.length ? labels : ['No Data'],
+            datasets: [{
+                label: 'Deployments (Last 7 Days)',
+                data: values.length ? values : [0],
+                backgroundColor: colors.slice(0, values.length || 1)
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    stepSize: 1
+                }
+            }
+        }
+    });
+</script>
+</body>
+</html>
